@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: churn-nova
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python train_model.py
+    startCommand: gunicorn app:app --workers 2 --timeout 60
+    healthCheckPath: /healthz
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: DATABASE_PATH
+        value: /var/data/churnnova.db
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
